@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b531c1e298d35b61039b8ccd1d4bcec68ef5e4060c3283b68f3653bbcccd208a -->
+<!-- phil-dev source-sha256=3262e036d2ead6dfc8f0b1098a5a6c492627a2fbc8a1b95206f3309c37c0d31e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,39 @@
 Tous les changements notables de `phil/receipt-email` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.0-alpha - 2026-12-18
+
+### Ajouté
+
+- `TransactionalCheck` prend les fonctions CSS qu'une application permet en plus de celles qui ne chargent rien : la
+  liste reste stricte par défaut, et une fonction qui charge ou s'exécute — `url()`, `image-set()`, `src()`, `image()`,
+  `cross-fade()`, `element()`, `paint()`, `expression()` et leurs formes préfixées — ou un nom qui n'est pas un nom CSS
+  est refusé par `InvalidReceipt`. Voir [Envoi](doc/fr/sending.md).
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/paged-media` 0.2, la version mineure publiée le 2026-12-16, et aucune
+  plus ancienne.
+- Les dépendances de développement prennent `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
+
+### Sécurité
+
+- `TransactionalCheck` lit les styles d'un reçu comme un navigateur les découpe, commentaires retirés et échappements
+  décodés, et n'accepte que les fonctions CSS et les règles @ qui ne chargent rien. Avant, il cherchait `url(` et
+  `@import` tels qu'écrits : `u\72l(https://…)`, `image-set("https://…")` ou `@\69mport` chargeaient une ressource
+  distante que le client pouvait compter. Un reçu qui appelle une autre fonction — `image-set()`, `src()`, `image()`,
+  `expression()`, une inconnue —, qui contient une autre règle @ — `@namespace`, une inconnue — ou un `url()` qu'un
+  navigateur ne lirait pas est désormais refusé.
+- `TransactionalCheck` refuse un élément d'un SVG intégré dont le `href` ou le `xlink:href` nomme une adresse :
+  `<image>`, `<use>`, `<feImage>`, un dégradé ou un motif chargent ce qu'ils nomment, et un
+  `<svg><image href="https://…">` était un pixel espion qu'aucune règle ne voyait. Un tel élément ne renvoie qu'à un
+  fragment du reçu (`#id`) ou à `cid:` ; un lien d'un SVG, `<a>`, est un lien, dont le `xlink:href` ne porte pas non
+  plus de paramètre de suivi. Voir [Envoi](doc/fr/sending.md).
+- Refuse `symfony/mailer` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/mailer` `CVE-2026-149610` et `CVE-2026-151733`.
 
 ## 0.2.1-alpha - 2026-12-16
 

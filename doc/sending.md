@@ -31,6 +31,14 @@ receipt that:
   image button, a `meta` refresh, or a `srcset`;
 - shows an image, a `background` or a CSS `url()` that is not `cid:` — a tracking pixel, a remote logo, a `data:`
   image —, or imports a style sheet;
+- holds an inline SVG element — `<image>`, `<use>`, `<feImage>`, a gradient, a pattern — whose `href` or `xlink:href`
+  is neither a fragment of the receipt (`#id`) nor `cid:`; a link of an SVG, `<a>`, is checked as any other link;
+- holds, in a `style` element or attribute, a CSS function other than those that load nothing — colours, `calc()`,
+  `var()`, gradients, transforms, filters, `local()`, `format()`, selectors such as `:not()` — so no `image-set()`,
+  `src()`, `image()` nor `expression()`; an at-rule other than `@media`, `@supports`, `@charset`, `@font-face`,
+  `@keyframes`, `@page`, `@layer` and `@container`; or a `url()` a browser would not read, its source undetermined. The
+  styles are read as a browser tokenizes them: comments dropped, escapes decoded, so `u\72l(` is a `url()` and
+  `@\69mport` an import;
 - links to an address whose query carries a campaign or click-tracking parameter: `utm_*`, `gclid`, `gbraid`,
   `wbraid`, `dclid`, `fbclid`, `msclkid`, `twclid`, `ttclid`, `li_fat_id`, `mc_cid`, `mc_eid`, `_hsenc`, `_hsmi`,
   `__hssc`, `__hstc`, `__hsfp`, `hsctatracking`, `mkt_tok`, `vero_id`, `vero_conv`, `oly_anon_id`, `oly_enc_id`, `_kx`,
@@ -39,6 +47,18 @@ receipt that:
   is never sent and is not read.
 
 A link to the order, the help page or the shop stays: the check refuses tracking, not links.
+
+The list of CSS functions is strict by default: a newer function, `anchor-size()` or a custom function `--brand()`, is
+refused until the application allows it. `TransactionalCheck` takes the names it adds, case ignored, and is given to
+`ReceiptEmails`:
+
+```php
+$emails = new ReceiptEmails($payments, $donations, $recipients, $renderer, 'receipts@example.com', new TransactionalCheck(['anchor-size']));
+```
+
+A function that loads or runs — `url()`, `src()`, `image()`, `image-set()`, `-webkit-image-set()`, `cross-fade()`,
+`-webkit-cross-fade()`, `element()`, `-moz-element()`, `paint()`, `expression()` — is never added, nor a name that is
+not a CSS name: the constructor throws `InvalidReceipt`.
 
 ## Messenger
 

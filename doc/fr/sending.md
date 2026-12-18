@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3f9b05341ec09d287283cca87c9166878c917e87a68b511c0d224e0e9756f98 -->
+<!-- phil-dev source-sha256=f01b7ad00267a1e063db84fa2d4cbd6cfc5b85e47ba91085f54e82cf15916576 -->
 # Envoi
 
 ## Le courriel
@@ -32,6 +32,15 @@ qui :
   un bouton image, un `meta` de rafraîchissement, ou un `srcset` ;
 - montre une image, un `background` ou un `url()` de CSS qui n'est pas en `cid:` — un pixel espion, un logo distant, une
   image `data:` —, ou importe une feuille de style ;
+- contient un élément de SVG intégré — `<image>`, `<use>`, `<feImage>`, un dégradé, un motif — dont le `href` ou le
+  `xlink:href` n'est ni un fragment du reçu (`#id`) ni `cid:` ; un lien d'un SVG, `<a>`, est vérifié comme tout autre
+  lien ;
+- contient, dans un élément ou un attribut `style`, une fonction CSS autre que celles qui ne chargent rien — couleurs,
+  `calc()`, `var()`, dégradés, transformations, filtres, `local()`, `format()`, sélecteurs comme `:not()` — donc ni
+  `image-set()`, ni `src()`, ni `image()`, ni `expression()` ; une règle @ autre que `@media`, `@supports`, `@charset`,
+  `@font-face`, `@keyframes`, `@page`, `@layer` et `@container` ; ou un `url()` qu'un navigateur ne lirait pas, sa source
+  indéterminée. Les styles sont lus comme un navigateur les découpe : commentaires retirés, échappements décodés, si bien
+  que `u\72l(` est un `url()` et `@\69mport` une importation ;
 - mène vers une adresse dont la requête porte un paramètre de campagne ou de pistage des clics : `utm_*`, `gclid`,
   `gbraid`, `wbraid`, `dclid`, `fbclid`, `msclkid`, `twclid`, `ttclid`, `li_fat_id`, `mc_cid`, `mc_eid`, `_hsenc`,
   `_hsmi`, `__hssc`, `__hstc`, `__hsfp`, `hsctatracking`, `mkt_tok`, `vero_id`, `vero_conv`, `oly_anon_id`,
@@ -40,6 +49,18 @@ qui :
   `&` ou `;`. Ce qui suit `#` n'est jamais envoyé et n'est pas lu.
 
 Un lien vers la commande, la page d'aide ou la boutique reste : la vérification refuse le pistage, pas les liens.
+
+La liste des fonctions CSS est stricte par défaut : une fonction plus récente, `anchor-size()` ou une fonction
+personnalisée `--brand()`, est refusée tant que l'application ne l'a pas permise. `TransactionalCheck` prend les noms
+qu'elle ajoute, sans égard à la casse, et est donné à `ReceiptEmails` :
+
+```php
+$emails = new ReceiptEmails($payments, $donations, $recipients, $renderer, 'receipts@example.com', new TransactionalCheck(['anchor-size']));
+```
+
+Une fonction qui charge ou s'exécute — `url()`, `src()`, `image()`, `image-set()`, `-webkit-image-set()`,
+`cross-fade()`, `-webkit-cross-fade()`, `element()`, `-moz-element()`, `paint()`, `expression()` — n'est jamais ajoutée,
+ni un nom qui n'est pas un nom CSS : le constructeur lève `InvalidReceipt`.
 
 ## Messenger
 
