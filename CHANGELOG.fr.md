@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3262e036d2ead6dfc8f0b1098a5a6c492627a2fbc8a1b95206f3309c37c0d31e -->
+<!-- phil-dev source-sha256=8bbacde455bc9cbcf9a0f51870ae4f789b17f6f65d596735f5d18e95ae6efe76 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/receipt-email` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.1-alpha - 2026-12-26
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+
+### Sécurité
+
+- Refuse `phil/email-templates-bundle` avant la 0.4.0-alpha, sa dernière version de sécurité, quand il est installé ;
+  les versions antérieures ne sont plus acceptées.
 
 ## 0.3.0-alpha - 2026-12-18
 

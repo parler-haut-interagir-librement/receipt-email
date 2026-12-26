@@ -6,6 +6,18 @@ All notable changes to `phil/receipt-email` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.3.1-alpha - 2026-12-26
+
+### Changed
+
+- The development requirements accept `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
+
+### Security
+
+- Refuses `phil/email-templates-bundle` before 0.4.0-alpha, its latest security release, when installed; earlier
+  versions are no longer accepted.
+
 ## 0.3.0-alpha - 2026-12-18
 
 ### Added
